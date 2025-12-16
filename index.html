@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokédex</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ff1a1a, #ffcc00);
+      min-height: 100vh;
+    }
+    header {
+      background: #cc0000;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .search {
+      display: flex;
+      justify-content: center;
+      margin: 20px;
+    }
+    .search input {
+      width: 300px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px 0 0 8px;
+      border: none;
+      outline: none;
+    }
+    .search button {
+      padding: 10px 15px;
+      font-size: 16px;
+      border-radius: 0 8px 8px 0;
+      border: none;
+      cursor: pointer;
+      background: #333;
+      color: white;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: scale(1.05); }
+    .card img { width: 120px; }
+    .type {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 12px;
+      margin: 5px;
+      color: white;
+      font-size: 12px;
+    }
+    footer {
+      text-align: center;
+      padding: 10px;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header>Pokémon Pokédex</header>
+
+  <div class="search">
+    <input type="text" id="searchInput" placeholder="Search Pokémon by name or ID" />
+    <button onclick="searchPokemon()">Search</button>
+  </div>
+
+  <div class="container" id="pokedex"></div>
+
+  <footer>Copyright &#169; AYAN CHOWDHURY | All rights reserved</footer>
+
+  <script>
+    const pokedex = document.getElementById('pokedex');
+    const colors = {
+      grass: '#78C850', fire: '#F08030', water: '#6890F0',
+      electric: '#F8D030', ice: '#98D8D8', fighting: '#C03028',
+      poison: '#A040A0', ground: '#E0C068', flying: '#A890F0',
+      psychic: '#F85888', bug: '#A8B820', rock: '#B8A038',
+      ghost: '#705898', dragon: '#7038F8', dark: '#705848',
+      steel: '#B8B8D0', fairy: '#EE99AC', normal: '#A8A878'
+    };
+
+    async function loadPokemon(limit = 151) {
+      for (let i = 1; i <= limit; i++) {
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${i}`);
+        const data = await res.json();
+        createCard(data);
+      }
+    }
+
+    function createCard(pokemon) {
+      const card = document.createElement('div');
+      card.classList.add('card');
+
+      const types = pokemon.types.map(t =>
+        `<span class="type" style="background:${colors[t.type.name]}">${t.type.name}</span>`
+      ).join('');
+
+      card.innerHTML = `
+        <h3>#${pokemon.id} ${pokemon.name.toUpperCase()}</h3>
+        <img src="${pokemon.sprites.front_default}" />
+        <p>Height: ${pokemon.height}</p>
+        <p>Weight: ${pokemon.weight}</p>
+        <div>${types}</div>
+      `;
+
+      pokedex.appendChild(card);
+    }
+
+    async function searchPokemon() {
+      pokedex.innerHTML = '';
+      const value = document.getElementById('searchInput').value.toLowerCase();
+      if (!value) {
+        loadPokemon();
+        return;
+      }
+      try {
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${value}`);
+        const data = await res.json();
+        createCard(data);
+      } catch {
+        pokedex.innerHTML = '<h2 style="color:white">Pokémon not found</h2>';
+      }
+    }
+
+    loadPokemon();
+  </script>
+</body>
+</html>
+
